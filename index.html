@@ -18,6 +18,27 @@ body {
   overflow: hidden;
 }
 
+/* ================= BACKGROUND HEARTS ================= */
+.hearts {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.heartFloat {
+  position: absolute;
+  bottom: -40px;
+  color: rgba(255, 77, 121, 0.6);
+  animation: floatUp linear forwards;
+}
+
+@keyframes floatUp {
+  from { transform: translateY(0) scale(1); opacity: 1; }
+  to { transform: translateY(-120vh) scale(1.4); opacity: 0; }
+}
+
 /* ================= PAGE BASE ================= */
 .page {
   position: absolute;
@@ -25,6 +46,7 @@ body {
   display: none;
   align-items: center;
   justify-content: center;
+  z-index: 1;
 }
 
 .page.active {
@@ -61,12 +83,6 @@ body {
   cursor: pointer;
   user-select: none;
   box-shadow: inset 0 -4px 0 #000;
-  transition: 0.2s ease;
-}
-
-.key:active {
-  transform: translateY(2px);
-  box-shadow: inset 0 -2px 0 #000;
 }
 
 .key.correct {
@@ -75,7 +91,6 @@ body {
 
 .key.heart {
   color: #ff4d79;
-  font-size: 18px;
 }
 
 /* ================= CARD ================= */
@@ -83,24 +98,35 @@ body {
   background: #fff;
   width: 90%;
   max-width: 360px;
-  padding: 24px;
+  padding: 28px 24px;
   border-radius: 22px;
   text-align: center;
   position: relative;
 }
 
-/* IMAGE */
-.puppy {
-  width: 110px;
-  height: 110px;
-  margin: auto;
-  border-radius: 50%;
-  overflow: hidden;
+/* ================= BIG NAME ================= */
+.nameTitle {
+  margin-top: 22px;
+  font-size: 36px;
+  font-weight: 800;
+  color: #ff4d79;
+  letter-spacing: 1px;
 }
-.puppy img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+
+.nameTitle span {
+  margin: 0 10px;
+}
+
+/* HEART ICON */
+.heartIcon {
+  font-size: 60px;
+  margin: 10px 0;
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%,100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
 }
 
 /* ================= BUTTONS ================= */
@@ -131,20 +157,7 @@ button {
   right: 20px;
 }
 
-/* YES MORPH */
-#yes.heart {
-  width: 120px;
-  height: 120px;
-  border-radius: 50%;
-  font-size: 0;
-  background: red;
-}
-
 /* ================= LOVE PAGE ================= */
-#lovePage {
-  background: #f7c6d0;
-}
-
 .love {
   animation: fadeIn 1.5s ease forwards;
 }
@@ -164,6 +177,9 @@ button {
 
 <body>
 
+<!-- FLOATING HEARTS -->
+<div class="hearts" id="hearts"></div>
+
 <!-- AUDIO -->
 <audio id="music" loop>
   <source src="https://cdn.pixabay.com/audio/2022/03/15/audio_0b6fcbf0b6.mp3">
@@ -178,13 +194,10 @@ button {
 <!-- ================= QUESTION PAGE ================= -->
 <div class="page" id="questionPage">
   <div class="card">
-    <div class="puppy" id="puppy">
-      <img src="DD5B446B-08C8-4972-9E9F-1213EFD0C22B.jpeg">
-    </div>
+    <div class="heartIcon">❤️</div>
+    <h2>Will you be my Valentine?</h2>
 
-    <h2 id="question">Will you be my Valentine?</h2>
-
-    <div class="buttons" id="buttons">
+    <div class="buttons">
       <button id="yes">Yes</button>
       <button id="no">No</button>
     </div>
@@ -194,6 +207,7 @@ button {
 <!-- ================= LOVE PAGE ================= -->
 <div class="page" id="lovePage">
   <div class="card love">
+
     <p>
       Somewhere between ordinary days,<br>
       you quietly became my favorite part.<br><br>
@@ -205,10 +219,14 @@ button {
       then this is me, choosing it—<br>
       choosing you, every day.<br><br>
 
-      Happy Valentine’s Day 🤍<br><br>
-
-      <span style="font-size:28px;font-weight:600;color:#ff4d79;">Mahek</span>
+      Happy Valentine’s Day 🤍
     </p>
+
+    <!-- BIG NAME BELOW POEM -->
+    <div class="nameTitle">
+      <span>❤️</span> Mahek <span>❤️</span>
+    </div>
+
   </div>
 </div>
 
@@ -233,24 +251,13 @@ function handleKey(el, val) {
     el.classList.add("correct");
     input.push(val);
     if (input.length === 3) {
-      setTimeout(() => {
-        switchPage("passwordPage", "questionPage");
-      }, 500);
+      document.getElementById("passwordPage").classList.remove("active");
+      document.getElementById("questionPage").classList.add("active");
     }
   } else {
-    resetKeys();
+    input = [];
+    document.querySelectorAll(".key").forEach(k => k.classList.remove("correct"));
   }
-}
-
-function resetKeys() {
-  input = [];
-  document.querySelectorAll(".key").forEach(k => k.classList.remove("correct"));
-}
-
-/* ================= PAGE SWITCH ================= */
-function switchPage(hide, show) {
-  document.getElementById(hide).classList.remove("active");
-  document.getElementById(show).classList.add("active");
 }
 
 /* ================= BUTTON LOGIC ================= */
@@ -259,25 +266,34 @@ const yesBtn = document.getElementById("yes");
 const noBtn = document.getElementById("no");
 
 noBtn.onclick = () => {
-  noBtn.style.filter = "blur(3px)";
   noBtn.style.left = Math.random()*80 + "%";
   noBtn.style.top = Math.random()*60 + "px";
-  setTimeout(() => noBtn.style.filter = "blur(0)", 300);
 };
 
 yesBtn.onclick = () => {
   yesClicks++;
-  yesBtn.style.transform = `scale(${1 + yesClicks*0.05})`;
-
-  if (yesClicks === 10) {
-    yesBtn.classList.add("heart");
-    document.getElementById("buttons").style.display = "none";
-    document.getElementById("question").style.display = "none";
-    document.getElementById("puppy").style.display = "none";
+  if (yesClicks === 3) {
+    document.getElementById("questionPage").classList.remove("active");
+    document.getElementById("lovePage").classList.add("active");
     document.getElementById("music").play();
-    switchPage("questionPage", "lovePage");
   }
 };
+
+/* ================= FLOATING HEARTS ================= */
+const heartsContainer = document.getElementById("hearts");
+
+function createHeart() {
+  const heart = document.createElement("div");
+  heart.className = "heartFloat";
+  heart.innerHTML = "❤️";
+  heart.style.fontSize = Math.random() * 24 + 14 + "px";
+  heart.style.left = Math.random() * 100 + "%";
+  heart.style.animationDuration = Math.random() * 4 + 6 + "s";
+  heartsContainer.appendChild(heart);
+  setTimeout(() => heart.remove(), 10000);
+}
+
+setInterval(createHeart, 500);
 </script>
 
 </body>
